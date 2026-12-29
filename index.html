@@ -1,0 +1,1347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Moodie — Music for the way you feel</title>
+<style>
+  :root {
+    /* Calm, low-saturation palette */
+    --bg: #0a1013;
+    --bg-soft: #0d151a;
+    --card: #121c21;
+    --stroke: rgba(219, 236, 234, 0.08);
+    --stroke-strong: rgba(219, 236, 234, 0.16);
+    --text: #e6eeed;
+    --muted: #90a4a6;
+    --seafoam: #7ec7b6;
+    --seafoam-soft: #a6dbcc;
+    --lavender: #a3a6d4;
+    --sky: #8fbcd4;
+    --grad: linear-gradient(135deg, #9aa6dc 0%, #86bcc9 52%, #a8d8c6 100%);
+    --radius-lg: 28px;
+    --radius-md: 20px;
+    --shadow: 0 22px 54px -24px rgba(4, 10, 12, 0.9);
+  }
+
+  * { box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    line-height: 1.55;
+    overflow-x: hidden;
+  }
+
+  /* ---------- Ambient background glow (soft, slow) ---------- */
+  .aurora {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+  .blob {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(110px);
+    opacity: 0.34;
+  }
+  .blob.a {
+    width: 560px; height: 560px;
+    top: -200px; left: -160px;
+    background: radial-gradient(circle, #8a93c4, transparent 70%);
+    opacity: 0.26;
+  }
+  .blob.b {
+    width: 520px; height: 520px;
+    top: 260px; right: -200px;
+    background: radial-gradient(circle, #6fa8a3, transparent 70%);
+    opacity: 0.26;
+  }
+  .blob.c {
+    width: 640px; height: 640px;
+    bottom: -280px; left: 32%;
+    background: radial-gradient(circle, #7f9bb0, transparent 70%);
+    opacity: 0.2;
+  }
+
+  .wrap {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 1140px;
+    margin: 0 auto;
+    padding: 0 22px;
+  }
+
+  /* ---------- Header ---------- */
+  header.hero {
+    padding: 74px 0 56px;
+    text-align: center;
+  }
+
+  .logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    padding: 9px 18px 9px 12px;
+    border: 1px solid var(--stroke-strong);
+    border-radius: 999px;
+    background: rgba(230, 238, 237, 0.03);
+    backdrop-filter: blur(10px);
+    font-size: 13.5px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .logo-mark {
+    display: grid;
+    place-items: center;
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    background: var(--grad);
+    color: #0c1618;
+    font-size: 15px;
+    box-shadow: 0 6px 18px -8px rgba(134, 188, 201, 0.7);
+  }
+
+  h1 {
+    margin: 26px 0 0;
+    font-size: clamp(3.2rem, 11vw, 6.2rem);
+    line-height: 0.95;
+    letter-spacing: -0.045em;
+    font-weight: 800;
+  }
+  h1 .grad {
+    background: var(--grad);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .tagline {
+    margin: 20px auto 0;
+    max-width: 560px;
+    font-size: clamp(1.02rem, 2.4vw, 1.2rem);
+    color: var(--muted);
+  }
+
+  .hero-actions {
+    margin-top: 34px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    justify-content: center;
+  }
+
+  .btn {
+    appearance: none;
+    border: none;
+    cursor: pointer;
+    font: inherit;
+    font-weight: 650;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 15px 28px;
+    border-radius: 999px;
+    transition: transform 0.22s ease, box-shadow 0.3s ease, background 0.3s ease, border-color 0.3s ease;
+    text-decoration: none;
+  }
+  .btn:active { transform: scale(0.98); }
+
+  .btn-primary {
+    color: #0c1618;
+    background: var(--grad);
+    box-shadow: 0 12px 30px -16px rgba(134, 188, 201, 0.85);
+  }
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 18px 38px -16px rgba(168, 216, 198, 0.7);
+  }
+
+  .btn-ghost {
+    color: var(--text);
+    background: rgba(230, 238, 237, 0.04);
+    border: 1px solid var(--stroke-strong);
+  }
+  .btn-ghost:hover {
+    background: rgba(230, 238, 237, 0.08);
+    transform: translateY(-2px);
+  }
+
+  /* ---------- Section headings ---------- */
+  section { padding: 46px 0; }
+
+  .section-head {
+    text-align: center;
+    margin-bottom: 34px;
+  }
+  .eyebrow {
+    font-size: 12px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--seafoam);
+    margin: 0 0 10px;
+    font-weight: 700;
+  }
+  h2 {
+    margin: 0;
+    font-size: clamp(1.75rem, 4.6vw, 2.6rem);
+    letter-spacing: -0.03em;
+    font-weight: 800;
+  }
+  .section-sub {
+    margin: 12px auto 0;
+    max-width: 520px;
+    color: var(--muted);
+    font-size: 0.98rem;
+  }
+
+  /* ---------- Mood cards ---------- */
+  .mood-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .mood-card {
+    position: relative;
+    overflow: hidden;
+    text-align: left;
+    font: inherit;
+    color: var(--text);
+    cursor: pointer;
+    padding: 24px 22px;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--stroke);
+    background: linear-gradient(160deg, rgba(230, 238, 237, 0.05), rgba(230, 238, 237, 0.012));
+    transition: transform 0.28s ease, border-color 0.28s ease, box-shadow 0.34s ease;
+  }
+  .mood-card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--card-glow);
+    opacity: 0;
+    transition: opacity 0.34s ease;
+    pointer-events: none;
+  }
+  .mood-card:hover,
+  .mood-card:focus-visible {
+    transform: translateY(-4px);
+    border-color: var(--stroke-strong);
+    box-shadow: var(--shadow);
+    outline: none;
+  }
+  .mood-card:hover::after,
+  .mood-card:focus-visible::after { opacity: 1; }
+
+  .mood-top {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    z-index: 1;
+  }
+  .emoji {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 54px; height: 54px;
+    font-size: 27px;
+    border-radius: 18px;
+    background: var(--chip-bg);
+    border: 1px solid var(--stroke-strong);
+    box-shadow: inset 0 1px 0 rgba(230, 238, 237, 0.1);
+  }
+  .mood-name {
+    font-size: 1.22rem;
+    font-weight: 750;
+    letter-spacing: -0.02em;
+    margin: 0;
+  }
+  .mood-desc {
+    position: relative;
+    z-index: 1;
+    margin: 16px 0 0;
+    color: var(--muted);
+    font-size: 0.94rem;
+  }
+  .mood-play {
+    position: relative;
+    z-index: 1;
+    margin-top: 18px;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    text-transform: uppercase;
+  }
+  .mood-play .pool-count {
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+  }
+  .mood-play .tri {
+    font-size: 0.65rem;
+    transition: transform 0.24s ease;
+  }
+  .mood-card:hover .mood-play .tri { transform: translateX(3px); }
+
+  /* Per-mood accents — muted, cool, easy on the eye */
+  .m-chill      { --accent: #8fbcd4; --chip-bg: rgba(143, 188, 212, 0.12); --card-glow: radial-gradient(120% 130% at 0% 0%, rgba(143, 188, 212, 0.12), transparent 62%); }
+  .m-energize   { --accent: #d3a894; --chip-bg: rgba(211, 168, 148, 0.12); --card-glow: radial-gradient(120% 130% at 0% 0%, rgba(211, 168, 148, 0.12), transparent 62%); }
+  .m-focus      { --accent: #7ec7b6; --chip-bg: rgba(126, 199, 182, 0.12); --card-glow: radial-gradient(120% 130% at 0% 0%, rgba(126, 199, 182, 0.12), transparent 62%); }
+  .m-romance    { --accent: #c3a6bd; --chip-bg: rgba(195, 166, 189, 0.12); --card-glow: radial-gradient(120% 130% at 0% 0%, rgba(195, 166, 189, 0.12), transparent 62%); }
+  .m-melancholy { --accent: #a3a6d4; --chip-bg: rgba(163, 166, 212, 0.12); --card-glow: radial-gradient(120% 130% at 0% 0%, rgba(163, 166, 212, 0.12), transparent 62%); }
+  .m-sunrise    { --accent: #cfc09b; --chip-bg: rgba(207, 192, 155, 0.12); --card-glow: radial-gradient(120% 130% at 0% 0%, rgba(207, 192, 155, 0.12), transparent 62%); }
+
+  /* ---------- Suggest panel ---------- */
+  .suggest-panel {
+    margin-top: 26px;
+    padding: 26px;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--stroke-strong);
+    background: linear-gradient(150deg, rgba(163, 166, 212, 0.09), rgba(126, 199, 182, 0.07));
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .suggest-panel .hint {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.92rem;
+  }
+
+  .result {
+    display: none;
+    margin-top: 20px;
+    padding: 20px 22px;
+    border-radius: var(--radius-md);
+    background: rgba(10, 16, 19, 0.66);
+    border: 1px solid var(--stroke-strong);
+    text-align: left;
+    animation: pop 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .result.show { display: block; }
+
+  @keyframes pop {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .result-label {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--seafoam);
+    margin: 0 0 10px;
+  }
+  .dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--seafoam);
+    box-shadow: 0 0 0 4px rgba(126, 199, 182, 0.12);
+    animation: pulse 3.4s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+  .song-title {
+    margin: 0;
+    font-size: 1.2rem;
+    font-weight: 750;
+    letter-spacing: -0.015em;
+  }
+  .song-artist {
+    margin: 4px 0 0;
+    color: var(--muted);
+    font-size: 0.94rem;
+  }
+  .song-meta {
+    margin: 14px 0 0;
+    padding-top: 14px;
+    border-top: 1px solid var(--stroke);
+    font-size: 0.88rem;
+    color: var(--muted);
+  }
+  .song-meta strong { color: var(--text); font-weight: 650; }
+
+  /* slow, gentle equalizer bars */
+  .bars {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 3px;
+    height: 16px;
+    margin-left: auto;
+  }
+  .bars i {
+    display: block;
+    width: 3px;
+    border-radius: 2px;
+    background: var(--seafoam);
+    opacity: 0.75;
+    animation: eq 2.8s ease-in-out infinite;
+  }
+  .bars i:nth-child(1) { height: 40%; animation-delay: 0s; }
+  .bars i:nth-child(2) { height: 90%; animation-delay: 0.4s; }
+  .bars i:nth-child(3) { height: 60%; animation-delay: 0.8s; }
+  .bars i:nth-child(4) { height: 100%; animation-delay: 1.2s; }
+  @keyframes eq {
+    0%, 100% { transform: scaleY(0.4); }
+    50% { transform: scaleY(1); }
+  }
+
+  /* ---------- Audio player controls ---------- */
+  .player-row {
+    margin-top: 16px;
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .btn-audio {
+    color: var(--text);
+    background: rgba(230, 238, 237, 0.05);
+    border: 1px solid var(--stroke-strong);
+  }
+  .btn-audio:hover { background: rgba(230, 238, 237, 0.1); transform: translateY(-2px); }
+  .btn-audio .ico {
+    font-size: 0.8em;
+    letter-spacing: 0.05em;
+  }
+  .btn-audio.is-on {
+    color: #0c1618;
+    background: var(--grad);
+    border-color: transparent;
+    box-shadow: 0 12px 30px -16px rgba(134, 188, 201, 0.85);
+  }
+
+  .vol {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .vol input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 108px;
+    height: 4px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--seafoam), var(--lavender));
+    outline: none;
+    cursor: pointer;
+  }
+  .vol input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 15px; height: 15px;
+    border-radius: 50%;
+    background: #ecf3f2;
+    border: none;
+    box-shadow: 0 2px 8px rgba(4, 10, 12, 0.6);
+  }
+  .vol input[type="range"]::-moz-range-thumb {
+    width: 15px; height: 15px;
+    border: none;
+    border-radius: 50%;
+    background: #ecf3f2;
+    box-shadow: 0 2px 8px rgba(4, 10, 12, 0.6);
+  }
+
+  .audio-note {
+    margin: 16px auto 0;
+    max-width: 480px;
+    font-size: 0.78rem;
+    line-height: 1.5;
+    color: var(--muted);
+    opacity: 0.85;
+  }
+  .audio-note.warn { color: #d3a894; opacity: 1; }
+
+  /* bars only animate while audio is actually running */
+  .result .bars i { animation-play-state: paused; }
+  .result.playing .bars i { animation-play-state: running; }
+
+  /* active card highlight */
+  .mood-card.is-playing {
+    border-color: var(--accent);
+    box-shadow: 0 18px 44px -26px rgba(4, 10, 12, 1);
+  }
+  .mood-card.is-playing::after { opacity: 1; }
+
+  /* ---------- How it works ---------- */
+  .steps {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .step {
+    position: relative;
+    padding: 28px 24px;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--stroke);
+    background: linear-gradient(160deg, rgba(230, 238, 237, 0.045), rgba(230, 238, 237, 0.01));
+  }
+  .step-num {
+    display: grid;
+    place-items: center;
+    width: 42px; height: 42px;
+    border-radius: 14px;
+    font-weight: 800;
+    font-size: 0.95rem;
+    color: #0c1618;
+    background: var(--grad);
+    box-shadow: 0 8px 22px -12px rgba(134, 188, 201, 0.8);
+  }
+  .step h3 {
+    margin: 18px 0 8px;
+    font-size: 1.08rem;
+    letter-spacing: -0.015em;
+    font-weight: 750;
+  }
+  .step p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.94rem;
+  }
+
+  /* ---------- Footer ---------- */
+  footer {
+    padding: 52px 0 46px;
+    text-align: center;
+    border-top: 1px solid var(--stroke);
+    margin-top: 34px;
+  }
+  .foot-note {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.88rem;
+  }
+  .foot-note strong {
+    color: var(--text);
+    letter-spacing: -0.01em;
+  }
+
+  /* ---------- Responsive ---------- */
+  @media (min-width: 620px) {
+    .mood-grid { grid-template-columns: repeat(2, 1fr); gap: 18px; }
+    .steps { grid-template-columns: repeat(3, 1fr); }
+    .suggest-panel { padding: 32px; }
+  }
+
+  @media (min-width: 960px) {
+    header.hero { padding: 104px 0 70px; }
+    .mood-grid { grid-template-columns: repeat(3, 1fr); }
+    .wrap { padding: 0 32px; }
+    section { padding: 58px 0; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    * { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="aurora" aria-hidden="true">
+  <div class="blob a"></div>
+  <div class="blob b"></div>
+  <div class="blob c"></div>
+</div>
+
+<div class="wrap">
+
+  <!-- ================= HEADER ================= -->
+  <header class="hero">
+    <div class="logo"><span class="logo-mark" aria-hidden="true">♪</span> Mood first, music second</div>
+    <h1><span class="grad">Moodie</span></h1>
+    <p class="tagline">
+      Don't scroll a thousand playlists. Tell Moodie how you feel, and we'll tune the soundtrack to match.
+    </p>
+    <div class="hero-actions">
+      <button class="btn btn-primary" id="surpriseBtn" type="button">
+        <span aria-hidden="true">✨</span> Surprise me
+      </button>
+      <a class="btn btn-ghost" href="#moods">Pick your mood <span aria-hidden="true">→</span></a>
+    </div>
+  </header>
+
+  <!-- ================= PICK YOUR MOOD ================= -->
+  <section id="moods">
+    <div class="section-head">
+      <p class="eyebrow">Mood library</p>
+      <h2>Pick your mood</h2>
+      <p class="section-sub">Six vibes, 48 tracks. Tap a card and get a song picked for right now — no repeats until the whole mood plays through.</p>
+    </div>
+
+    <div class="mood-grid" id="moodGrid">
+      <button class="mood-card m-chill" type="button" data-mood="Chill" aria-describedby="d-chill">
+        <span class="mood-top">
+          <span class="emoji" aria-hidden="true">🌙</span>
+          <span class="mood-name" id="d-chill">Chill</span>
+        </span>
+        <span class="mood-desc">Slow beats and warm haze for doing absolutely nothing.</span>
+        <span class="mood-play">Play a song <span class="pool-count"></span> <span class="tri" aria-hidden="true">▶</span></span>
+      </button>
+
+      <button class="mood-card m-energize" type="button" data-mood="Energize" aria-describedby="d-energize">
+        <span class="mood-top">
+          <span class="emoji" aria-hidden="true">⚡</span>
+          <span class="mood-name" id="d-energize">Energize</span>
+        </span>
+        <span class="mood-desc">Loud choruses and fast kicks to get you out the door.</span>
+        <span class="mood-play">Play a song <span class="pool-count"></span> <span class="tri" aria-hidden="true">▶</span></span>
+      </button>
+
+      <button class="mood-card m-focus" type="button" data-mood="Focus" aria-describedby="d-focus">
+        <span class="mood-top">
+          <span class="emoji" aria-hidden="true">🎧</span>
+          <span class="mood-name" id="d-focus">Focus</span>
+        </span>
+        <span class="mood-desc">Instrumental flow that disappears behind your work.</span>
+        <span class="mood-play">Play a song <span class="pool-count"></span> <span class="tri" aria-hidden="true">▶</span></span>
+      </button>
+
+      <button class="mood-card m-romance" type="button" data-mood="Romance" aria-describedby="d-romance">
+        <span class="mood-top">
+          <span class="emoji" aria-hidden="true">💜</span>
+          <span class="mood-name" id="d-romance">Romance</span>
+        </span>
+        <span class="mood-desc">Soft vocals and slow-burn chords for two people and one lamp.</span>
+        <span class="mood-play">Play a song <span class="pool-count"></span> <span class="tri" aria-hidden="true">▶</span></span>
+      </button>
+
+      <button class="mood-card m-melancholy" type="button" data-mood="Melancholy" aria-describedby="d-melancholy">
+        <span class="mood-top">
+          <span class="emoji" aria-hidden="true">🌧️</span>
+          <span class="mood-name" id="d-melancholy">Melancholy</span>
+        </span>
+        <span class="mood-desc">Rainy-window songs for feeling it fully, then letting go.</span>
+        <span class="mood-play">Play a song <span class="pool-count"></span> <span class="tri" aria-hidden="true">▶</span></span>
+      </button>
+
+      <button class="mood-card m-sunrise" type="button" data-mood="Sunrise" aria-describedby="d-sunrise">
+        <span class="mood-top">
+          <span class="emoji" aria-hidden="true">🌅</span>
+          <span class="mood-name" id="d-sunrise">Sunrise</span>
+        </span>
+        <span class="mood-desc">Gentle, hopeful openers for early mornings and new starts.</span>
+        <span class="mood-play">Play a song <span class="pool-count"></span> <span class="tri" aria-hidden="true">▶</span></span>
+      </button>
+    </div>
+
+    <!-- Suggestion output -->
+    <div class="suggest-panel">
+      <p class="hint" id="panelHint">Tap any mood card above — or let Moodie pick for you.</p>
+
+      <div class="result" id="result" role="status" aria-live="polite">
+        <p class="result-label">
+          <span class="dot" aria-hidden="true"></span>
+          <span id="resultMood">Now playing</span>
+          <span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        </p>
+        <p class="song-title" id="songTitle"></p>
+        <p class="song-artist" id="songArtist"></p>
+        <p class="song-meta" id="songMeta"></p>
+      </div>
+
+      <div style="margin-top:22px; display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
+        <button class="btn btn-primary" id="surpriseBtn2" type="button">
+          <span aria-hidden="true">🎲</span> Surprise me
+        </button>
+        <button class="btn btn-ghost" id="againBtn" type="button" hidden>
+          <span aria-hidden="true">↻</span> Another one
+        </button>
+      </div>
+
+      <!-- Audio controls -->
+      <div class="player-row">
+        <button class="btn btn-audio" id="playToggle" type="button" aria-pressed="false">
+          <span class="ico" id="playIco" aria-hidden="true">▶</span>
+          <span id="playLabel">Play sound</span>
+        </button>
+        <label class="vol" for="vol">
+          <span>Volume</span>
+          <input id="vol" type="range" min="0" max="100" value="70" aria-label="Volume" />
+        </label>
+      </div>
+      <p class="audio-note" id="audioNote">
+        Audio is generated live in your browser, so there's nothing to download. Track titles are demo
+        names for the mood's sound, not recordings.
+      </p>
+      <p class="audio-note warn" id="audioWarn" hidden>
+        Your browser blocked or doesn't support audio. Try a different browser, or check the mute switch.
+      </p>
+    </div>
+  </section>
+
+  <!-- ================= HOW IT WORKS ================= -->
+  <section id="how">
+    <div class="section-head">
+      <p class="eyebrow">How it works</p>
+      <h2>Three taps, zero decisions</h2>
+      <p class="section-sub">No searching, no skipping. Just your mood and a play button.</p>
+    </div>
+
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">01</div>
+        <h3>Pick a mood</h3>
+        <p>Choose the feeling you're in — Chill, Focus, Romance, whatever fits the moment. Moodie reads the vibe, not a genre label.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">02</div>
+        <h3>Press play</h3>
+        <p>One tap and you're in. No endless scrolling, no "what should I listen to" spiral at 1am.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">03</div>
+        <h3>The playlist adapts</h3>
+        <p>Every suggestion is a fresh pick, so the mix drifts with your energy instead of repeating the same five songs.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= FOOTER ================= -->
+  <footer>
+    <p class="foot-note"><strong>Moodie</strong> — music for the way you feel, not the way you search.</p>
+  </footer>
+
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* Song pools per mood — 8 tracks each, 48 total.
+     Each track: title, artist, note. */
+  var LIBRARY = {
+    "Chill": {
+      emoji: "🌙",
+      songs: [
+        { title: "Poolside Static",     artist: "Nova Lune",         note: "bedroom-pop \u00b7 92 BPM" },
+        { title: "Slow Salt",           artist: "Kite & Coastline",  note: "lo-fi soul \u00b7 84 BPM" },
+        { title: "Lemon Hours",         artist: "Sundae Drive",      note: "chillhop \u00b7 88 BPM" },
+        { title: "Ceiling Fan Lullaby", artist: "Marisol Vane",      note: "dreamy indie \u00b7 78 BPM" },
+        { title: "Afternoon Off",       artist: "Tavi Moss",         note: "downtempo \u00b7 90 BPM" },
+        { title: "Wet Pavement",        artist: "Low Ceiling Club",  note: "jazzhop \u00b7 82 BPM" },
+        { title: "Hammock Weather",     artist: "June Alvar",        note: "soft psych \u00b7 86 BPM" },
+        { title: "Nothing Due Today",   artist: "Pale Olive",        note: "ambient pop \u00b7 76 BPM" }
+      ]
+    },
+    "Energize": {
+      emoji: "⚡",
+      songs: [
+        { title: "Neon Sprint",        artist: "HALO RIOT",         note: "electro-pop \u00b7 128 BPM" },
+        { title: "Redline Heart",      artist: "The Fast Crows",    note: "garage rock \u00b7 152 BPM" },
+        { title: "No Brakes",          artist: "Jules Ampere",      note: "hyperpop \u00b7 160 BPM" },
+        { title: "Run It Back Loud",   artist: "Midnight Circuit",  note: "dance-punk \u00b7 138 BPM" },
+        { title: "Static Uprising",    artist: "Vandal Youth",      note: "punk \u00b7 168 BPM" },
+        { title: "One More Sprint",    artist: "KIRA//BLOOM",       note: "future bass \u00b7 144 BPM" },
+        { title: "Flashbulb City",     artist: "The Loud Hours",    note: "indie rock \u00b7 148 BPM" },
+        { title: "Adrenaline Weather", artist: "Nico Ferrant",      note: "drum & bass \u00b7 174 BPM" }
+      ]
+    },
+    "Focus": {
+      emoji: "🎧",
+      songs: [
+        { title: "Quiet Machines",     artist: "Mono Argyle",       note: "ambient techno \u00b7 instrumental" },
+        { title: "Graph Paper",        artist: "Sato Hikari",       note: "minimal piano \u00b7 instrumental" },
+        { title: "Deep Work Drift",    artist: "Null Garden",       note: "downtempo \u00b7 no vocals" },
+        { title: "Blue Notation",      artist: "Elias Marr",        note: "modern classical \u00b7 instrumental" },
+        { title: "Long Division",      artist: "Studio Kestrel",    note: "ambient \u00b7 instrumental" },
+        { title: "Paper Chorus",       artist: "Lumen Field",       note: "drone \u00b7 no vocals" },
+        { title: "Slow Sand Timer",    artist: "Anouk Verhoeven",   note: "neo-classical piano \u00b7 instrumental" },
+        { title: "40 Minutes of Snow", artist: "Halden",            note: "ambient guitar \u00b7 instrumental" }
+      ]
+    },
+    "Romance": {
+      emoji: "💜",
+      songs: [
+        { title: "Two Glasses",              artist: "Am\u00e9lie Rowe",     note: "slow R&B \u00b7 74 BPM" },
+        { title: "Kitchen Light",            artist: "Soft Weather",       note: "indie ballad \u00b7 68 BPM" },
+        { title: "Say It Slower",            artist: "Devon Ash",          note: "neo-soul \u00b7 80 BPM" },
+        { title: "The Long Way Home",        artist: "Ivory Lane",         note: "acoustic duet \u00b7 72 BPM" },
+        { title: "Keep the Porch On",        artist: "Rosa Delgado",       note: "bossa nova \u00b7 76 BPM" },
+        { title: "Half a Candle",            artist: "Th\u00e9o Marchand", note: "French pop \u00b7 70 BPM" },
+        { title: "Text Me When You're Home", artist: "Lila Vance",         note: "alt R&B \u00b7 78 BPM" },
+        { title: "Window Seat, 2 A.M.",      artist: "Velvet Ordinary",    note: "dream-soul \u00b7 66 BPM" }
+      ]
+    },
+    "Melancholy": {
+      emoji: "🌧️",
+      songs: [
+        { title: "Rain on the 4th",     artist: "Cora Winter",      note: "sad indie \u00b7 66 BPM" },
+        { title: "Almost Called",       artist: "Ghost Telephone",  note: "dream-pop \u00b7 70 BPM" },
+        { title: "Half-Lit Room",       artist: "Pale Arcade",      note: "shoegaze \u00b7 84 BPM" },
+        { title: "Nothing to Fix",      artist: "Ivo Sunken",       note: "slowcore \u00b7 60 BPM" },
+        { title: "Untitled Photograph", artist: "Mira Fold",        note: "ambient folk \u00b7 64 BPM" },
+        { title: "Cold Coffee Cup",     artist: "The Quiet Parts",  note: "indie folk \u00b7 72 BPM" },
+        { title: "Still the Same Street", artist: "Oren Vale",      note: "piano ballad \u00b7 62 BPM" },
+        { title: "Window Frost",        artist: "Sable & Ash",      note: "post-rock \u00b7 68 BPM" }
+      ]
+    },
+    "Sunrise": {
+      emoji: "🌅",
+      songs: [
+        { title: "First Light Run",     artist: "Gold Hour Club",   note: "indie folk \u00b7 104 BPM" },
+        { title: "Coffee & Coast",      artist: "Paloma Reed",      note: "tropical acoustic \u00b7 98 BPM" },
+        { title: "Good Morning Noise",  artist: "The Bright Side",  note: "sunny pop \u00b7 112 BPM" },
+        { title: "Open Window Theory",  artist: "Aster Fields",     note: "soft rock \u00b7 96 BPM" },
+        { title: "Barefoot on the Tile", artist: "Hana Lo",         note: "acoustic pop \u00b7 100 BPM" },
+        { title: "Six A.M. Bicycle",    artist: "Wells & Daughter", note: "indie pop \u00b7 108 BPM" },
+        { title: "Kettle's On",         artist: "Bramble Lane",     note: "folk \u00b7 94 BPM" },
+        { title: "Fresh Start Static",  artist: "Luma Park",        note: "chillwave \u00b7 102 BPM" }
+      ]
+    }
+  };
+
+  /* ================= SOUND DESIGN =================
+     One generative sketch per mood. Chords are MIDI note numbers;
+     everything is synthesized with the Web Audio API at runtime. */
+  var SOUND = {
+    Chill: {
+      bpm: 76, barsPerChord: 1,
+      chords: [[57,60,64,67],[53,57,60,64],[55,59,62,67],[50,53,57,60]],
+      pad:  { wave: "triangle", cutoff: 1100, gain: 0.17, attack: 0.9, release: 1.3 },
+      bass: { steps: [0,10], gain: 0.22 },
+      arp:  { steps: [2,6,10,14], prob: 0.50, wave: "sine", octave: 12, gain: 0.07 },
+      drums: "soft", kickOn: [],
+      reverb: 0.34
+    },
+    Energize: {
+      bpm: 128, barsPerChord: 1,
+      chords: [[48,55,60,63],[44,51,56,60],[51,58,63,67],[46,53,58,62]],
+      pad:  { wave: "sawtooth", cutoff: 900, gain: 0.09, attack: 0.22, release: 0.5 },
+      bass: { steps: [0,2,4,6,8,10,12,14], gain: 0.20 },
+      arp:  { steps: [1,3,5,7,9,11,13,15], prob: 0.45, wave: "square", octave: 12, gain: 0.05 },
+      drums: "full", kickOn: [],
+      reverb: 0.20
+    },
+    Focus: {
+      bpm: 64, barsPerChord: 2,
+      chords: [[50,57,60,64],[46,53,57,62],[41,53,57,60],[43,50,55,58]],
+      pad:  { wave: "sine", cutoff: 800, gain: 0.20, attack: 1.6, release: 2.2 },
+      bass: null,
+      arp:  { steps: [0,8], prob: 0.14, wave: "sine", octave: 24, gain: 0.05 },
+      drums: "none", kickOn: [],
+      reverb: 0.45
+    },
+    Romance: {
+      bpm: 72, barsPerChord: 1,
+      chords: [[53,57,60,64],[46,53,57,62],[50,57,60,65],[48,55,60,64]],
+      pad:  { wave: "triangle", cutoff: 1300, gain: 0.15, attack: 0.7, release: 1.1 },
+      bass: { steps: [0,8], gain: 0.20 },
+      arp:  { steps: [0,3,6,9,12,15], prob: 0.50, wave: "sine", octave: 12, gain: 0.075 },
+      drums: "soft", kickOn: [0],
+      reverb: 0.35
+    },
+    Melancholy: {
+      bpm: 66, barsPerChord: 1,
+      chords: [[50,57,62,65],[46,53,58,62],[43,50,55,58],[45,52,57,61]],
+      pad:  { wave: "sawtooth", cutoff: 700, gain: 0.12, attack: 1.1, release: 1.6 },
+      bass: { steps: [0,10], gain: 0.18 },
+      arp:  { steps: [4,12], prob: 0.40, wave: "triangle", octave: 12, gain: 0.06 },
+      drums: "none", kickOn: [],
+      texture: "rain",
+      reverb: 0.40
+    },
+    Sunrise: {
+      bpm: 100, barsPerChord: 1,
+      chords: [[43,55,59,62],[48,55,60,64],[52,55,59,64],[50,57,62,66]],
+      pad:  { wave: "triangle", cutoff: 1800, gain: 0.13, attack: 0.45, release: 0.8 },
+      bass: { steps: [0,6,8,14], gain: 0.18 },
+      arp:  { steps: [0,2,4,6,8,10,12,14], prob: 0.55, wave: "triangle", octave: 12, gain: 0.06 },
+      drums: "soft", kickOn: [0,8],
+      reverb: 0.30
+    }
+  };
+
+  /* ================= AUDIO ENGINE ================= */
+  var AC = window.AudioContext || window.webkitAudioContext;
+
+  var ctx = null, outGain = null, comp = null, conv = null, wet = null;
+  var noiseBuf = null, sessionGain = null, sessionSend = null, textureSrc = null;
+  var playing = false, currentMood = null, timer = null;
+  var step = 0, nextTime = 0, sources = [];
+  var volume = 0.7;
+
+  function midiToFreq(n) { return 440 * Math.pow(2, (n - 69) / 12); }
+
+  function makeNoiseBuffer(seconds) {
+    var len = Math.floor(ctx.sampleRate * seconds);
+    var buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    var d = buf.getChannelData(0);
+    for (var i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    return buf;
+  }
+
+  function makeImpulse(seconds, decay) {
+    var len = Math.floor(ctx.sampleRate * seconds);
+    var buf = ctx.createBuffer(2, len, ctx.sampleRate);
+    for (var c = 0; c < 2; c++) {
+      var d = buf.getChannelData(c);
+      for (var i = 0; i < len; i++) {
+        d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, decay);
+      }
+    }
+    return buf;
+  }
+
+  function ensureCtx() {
+    if (ctx) return true;
+    if (!AC) return false;
+    try { ctx = new AC(); } catch (e) { return false; }
+
+    comp = ctx.createDynamicsCompressor();
+    comp.threshold.value = -16;
+    comp.knee.value = 22;
+    comp.ratio.value = 3.2;
+    comp.attack.value = 0.008;
+    comp.release.value = 0.28;
+
+    outGain = ctx.createGain();
+    outGain.gain.value = volume;
+    outGain.connect(comp);
+    comp.connect(ctx.destination);
+
+    noiseBuf = makeNoiseBuffer(2);
+
+    conv = ctx.createConvolver();
+    conv.buffer = makeImpulse(2.6, 2.4);
+    wet = ctx.createGain();
+    wet.gain.value = 0.5;
+    conv.connect(wet);
+    wet.connect(outGain);
+
+    return true;
+  }
+
+  function setVolume(v) {
+    volume = Math.max(0, Math.min(1, v));
+    if (outGain && ctx) {
+      outGain.gain.setTargetAtTime(volume, ctx.currentTime, 0.04);
+    }
+  }
+
+  /* ---- voices ---- */
+  function keep(node) {
+    sources.push(node);
+    if (sources.length > 600) sources.splice(0, 300);
+  }
+
+  function padChord(notes, t, dur) {
+    var p = SOUND[currentMood].pad;
+    var releaseStart = t + Math.max(p.attack + 0.02, dur - p.release);
+
+    notes.forEach(function (n) {
+      for (var d = 0; d < 2; d++) {
+        var osc = ctx.createOscillator();
+        osc.type = p.wave;
+        osc.frequency.value = midiToFreq(n);
+        osc.detune.value = d ? 8 : -7;
+
+        var filt = ctx.createBiquadFilter();
+        filt.type = "lowpass";
+        filt.frequency.value = p.cutoff;
+        filt.Q.value = 0.6;
+
+        var g = ctx.createGain();
+        var peak = p.gain / notes.length;
+
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(peak, t + p.attack);
+        g.gain.setValueAtTime(peak, releaseStart);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur + p.release);
+
+        osc.connect(filt);
+        filt.connect(g);
+        g.connect(sessionGain);
+        osc.start(t);
+        osc.stop(t + dur + p.release + 0.15);
+        keep(osc);
+      }
+    });
+  }
+
+  function pluck(note, t, dur, wave, gain, cutoff) {
+    var osc = ctx.createOscillator();
+    osc.type = wave;
+    osc.frequency.value = midiToFreq(note);
+
+    var filt = ctx.createBiquadFilter();
+    filt.type = "lowpass";
+    filt.frequency.value = cutoff || 3200;
+
+    var g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(Math.max(gain, 0.0002), t + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+
+    osc.connect(filt);
+    filt.connect(g);
+    g.connect(sessionGain);
+    osc.start(t);
+    osc.stop(t + dur + 0.05);
+    keep(osc);
+  }
+
+  function kick(t, level) {
+    var osc = ctx.createOscillator();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(140, t);
+    osc.frequency.exponentialRampToValueAtTime(46, t + 0.14);
+
+    var g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(level || 0.5, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.3);
+
+    osc.connect(g);
+    g.connect(sessionGain);
+    osc.start(t);
+    osc.stop(t + 0.32);
+    keep(osc);
+  }
+
+  function hat(t, level) {
+    var src = ctx.createBufferSource();
+    src.buffer = noiseBuf;
+
+    var filt = ctx.createBiquadFilter();
+    filt.type = "highpass";
+    filt.frequency.value = 7400;
+
+    var g = ctx.createGain();
+    g.gain.setValueAtTime(level || 0.06, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.055);
+
+    src.connect(filt);
+    filt.connect(g);
+    g.connect(sessionGain);
+    src.start(t);
+    src.stop(t + 0.08);
+    keep(src);
+  }
+
+  function snare(t) {
+    var src = ctx.createBufferSource();
+    src.buffer = noiseBuf;
+
+    var filt = ctx.createBiquadFilter();
+    filt.type = "bandpass";
+    filt.frequency.value = 1900;
+    filt.Q.value = 0.9;
+
+    var g = ctx.createGain();
+    g.gain.setValueAtTime(0.22, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+
+    src.connect(filt);
+    filt.connect(g);
+    g.connect(sessionGain);
+    src.start(t);
+    src.stop(t + 0.18);
+    keep(src);
+  }
+
+  function startRain() {
+    var src = ctx.createBufferSource();
+    src.buffer = noiseBuf;
+    src.loop = true;
+
+    var filt = ctx.createBiquadFilter();
+    filt.type = "lowpass";
+    filt.frequency.value = 1500;
+
+    var g = ctx.createGain();
+    g.gain.value = 0.0001;
+
+    src.connect(filt);
+    filt.connect(g);
+    g.connect(sessionGain);
+    src.start();
+    g.gain.setTargetAtTime(0.05, ctx.currentTime, 0.7);
+    textureSrc = src;
+  }
+
+  /* ---- sequencer ---- */
+  function scheduleStep(s, t, sixteenth, m) {
+    var inBar = s % 16;
+    var bar = Math.floor(s / 16);
+    var perChord = m.barsPerChord || 1;
+    var chord = m.chords[Math.floor(bar / perChord) % m.chords.length];
+
+    if (inBar === 0) padChord(chord, t, sixteenth * 16 * perChord);
+
+    if (m.bass && m.bass.steps.indexOf(inBar) !== -1) {
+      pluck(chord[0] - 12, t, sixteenth * 3, "sine", m.bass.gain, 520);
+    }
+
+    if (m.arp && m.arp.steps.indexOf(inBar) !== -1 && Math.random() < m.arp.prob) {
+      var pick = chord[1 + Math.floor(Math.random() * 3)] + m.arp.octave;
+      pluck(pick, t, sixteenth * 4, m.arp.wave, m.arp.gain, 4200);
+    }
+
+    if (m.drums === "full") {
+      if (inBar % 4 === 0) kick(t, 0.5);
+      if (inBar === 4 || inBar === 12) snare(t);
+      if (inBar % 2 === 0) hat(t, inBar % 4 === 2 ? 0.11 : 0.055);
+    } else if (m.drums === "soft") {
+      if (m.kickOn && m.kickOn.indexOf(inBar) !== -1) kick(t, 0.38);
+      if (inBar % 4 === 2) hat(t, 0.045);
+    }
+  }
+
+  function scheduler() {
+    if (!playing || !ctx) return;
+    var m = SOUND[currentMood];
+    var sixteenth = 60 / m.bpm / 4;
+    while (nextTime < ctx.currentTime + 0.18) {
+      scheduleStep(step, nextTime, sixteenth, m);
+      nextTime += sixteenth;
+      step++;
+    }
+  }
+
+  function startSound(mood) {
+    if (!ensureCtx()) { showWarn(); return; }
+    if (ctx.state === "suspended") ctx.resume();
+
+    if (playing && currentMood === mood) return;   // already running
+    if (playing) stopSound();
+
+    currentMood = mood;
+    var m = SOUND[mood];
+    var t = ctx.currentTime;
+
+    sessionGain = ctx.createGain();
+    sessionGain.gain.setValueAtTime(0.0001, t);
+    sessionGain.gain.linearRampToValueAtTime(1, t + 0.5);
+    sessionGain.connect(outGain);
+
+    sessionSend = ctx.createGain();
+    sessionSend.gain.value = m.reverb || 0.3;
+    sessionGain.connect(sessionSend);
+    sessionSend.connect(conv);
+
+    if (m.texture === "rain") startRain();
+
+    step = 0;
+    nextTime = t + 0.1;
+    playing = true;
+    timer = setInterval(scheduler, 25);
+    scheduler();
+
+    warnEl.hidden = true;
+    updatePlayUI(true);
+  }
+
+  function stopSound() {
+    if (!ctx) return;
+    playing = false;
+    if (timer) { clearInterval(timer); timer = null; }
+
+    var t = ctx.currentTime;
+    var g = sessionGain;
+    var send = sessionSend;
+
+    if (g) {
+      g.gain.cancelScheduledValues(t);
+      g.gain.setValueAtTime(g.gain.value, t);
+      g.gain.linearRampToValueAtTime(0.0001, t + 0.22);
+    }
+    if (textureSrc) {
+      try { textureSrc.stop(t + 0.25); } catch (e) {}
+      textureSrc = null;
+    }
+
+    var dead = sources;
+    sources = [];
+    setTimeout(function () {
+      dead.forEach(function (n) { try { n.stop(); } catch (e) {} });
+      try { if (g) g.disconnect(); } catch (e) {}
+      try { if (send) send.disconnect(); } catch (e) {}
+    }, 320);
+
+    sessionGain = null;
+    sessionSend = null;
+    updatePlayUI(false);
+  }
+
+  /* ================= UI ================= */
+  var MOODS = Object.keys(LIBRARY);
+  var lastPick = { mood: null, title: null };
+  var labelMood = null;
+  var bags = {};
+
+  var resultEl  = document.getElementById("result");
+  var moodLabel = document.getElementById("resultMood");
+  var titleEl   = document.getElementById("songTitle");
+  var artistEl  = document.getElementById("songArtist");
+  var metaEl    = document.getElementById("songMeta");
+  var hintEl    = document.getElementById("panelHint");
+  var againBtn  = document.getElementById("againBtn");
+  var playBtn   = document.getElementById("playToggle");
+  var playIco   = document.getElementById("playIco");
+  var playLabel = document.getElementById("playLabel");
+  var volInput  = document.getElementById("vol");
+  var warnEl    = document.getElementById("audioWarn");
+
+  function showWarn() { warnEl.hidden = false; }
+
+  function updatePlayUI(on) {
+    playBtn.classList.toggle("is-on", on);
+    playBtn.setAttribute("aria-pressed", on ? "true" : "false");
+    playLabel.textContent = on ? "Stop sound" : "Play sound";
+    playIco.textContent = on ? "\u25A0" : "\u25B6";
+    resultEl.classList.toggle("playing", on);
+    renderLabel(on && labelMood === currentMood);
+    Array.prototype.forEach.call(document.querySelectorAll(".mood-card"), function (c) {
+      c.classList.toggle("is-playing", on && c.getAttribute("data-mood") === currentMood);
+    });
+  }
+
+  function renderLabel(on) {
+    if (!labelMood) return;
+    moodLabel.textContent = LIBRARY[labelMood].emoji + "  " + labelMood +
+                            (on ? " \u00b7 now playing" : " \u00b7 paused");
+  }
+
+  function randomFrom(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+  function shuffled(arr) {
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+
+  function refillBag(mood) {
+    var bag = shuffled(LIBRARY[mood].songs);
+    if (bag.length > 1 && bag[bag.length - 1].title === lastPick.title && lastPick.mood === mood) {
+      var t = bag[bag.length - 1];
+      bag[bag.length - 1] = bag[0];
+      bag[0] = t;
+    }
+    bags[mood] = bag;
+    return bag;
+  }
+
+  function pickSong(mood) {
+    var bag = bags[mood];
+    if (!bag || bag.length === 0) bag = refillBag(mood);
+    return bag.pop();
+  }
+
+  function remaining(mood) {
+    var bag = bags[mood];
+    return bag ? bag.length : LIBRARY[mood].songs.length - 1;
+  }
+
+  function showSuggestion(mood, song) {
+    lastPick.mood = mood;
+    lastPick.title = song.title;
+
+    var total = LIBRARY[mood].songs.length;
+    var left = remaining(mood);
+
+    labelMood = mood;
+    renderLabel(playing && currentMood === mood);
+    titleEl.textContent = song.title;
+    artistEl.textContent = song.artist;
+    metaEl.innerHTML = "Mood match: <strong>" + mood + "</strong> &nbsp;\u00b7&nbsp; " + song.note +
+                       " &nbsp;\u00b7&nbsp; <strong>" + total + "</strong> tracks in rotation";
+    metaEl.setAttribute("title", left + " more unheard " + mood.toLowerCase() + " tracks before the pool reshuffles");
+
+    hintEl.textContent = left > 0
+      ? "Added to your " + mood.toLowerCase() + " playlist \u2014 " + left + " more track" + (left === 1 ? "" : "s") + " left in this shuffle."
+      : "That's the whole " + mood.toLowerCase() + " pool \u2014 reshuffling for round two.";
+
+    resultEl.classList.remove("show");
+    void resultEl.offsetWidth;
+    resultEl.classList.add("show");
+
+    againBtn.hidden = false;
+    againBtn.setAttribute("data-mood", mood);
+  }
+
+  /* mood cards: pick a song and start that mood's sound */
+  document.getElementById("moodGrid").addEventListener("click", function (e) {
+    var card = e.target.closest(".mood-card");
+    if (!card) return;
+    var mood = card.getAttribute("data-mood");
+    if (!mood || !LIBRARY[mood]) return;
+    showSuggestion(mood, pickSong(mood));
+    startSound(mood);
+  });
+
+  function surprise() {
+    var mood = randomFrom(MOODS);
+    showSuggestion(mood, pickSong(mood));
+    startSound(mood);
+    resultEl.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+  document.getElementById("surpriseBtn").addEventListener("click", surprise);
+  document.getElementById("surpriseBtn2").addEventListener("click", surprise);
+
+  /* another song from the same mood; resumes audio if it was stopped */
+  againBtn.addEventListener("click", function () {
+    var mood = againBtn.getAttribute("data-mood") || lastPick.mood;
+    if (!mood || !LIBRARY[mood]) { surprise(); return; }
+    showSuggestion(mood, pickSong(mood));
+    if (!playing) startSound(mood);
+  });
+
+  /* play / stop */
+  playBtn.addEventListener("click", function () {
+    if (playing) { stopSound(); return; }
+    startSound(lastPick.mood || randomFrom(MOODS));
+  });
+
+  /* volume */
+  volInput.addEventListener("input", function () {
+    setVolume(Number(volInput.value) / 100);
+  });
+
+  /* fill in each card's track count from the library itself */
+  Array.prototype.forEach.call(document.querySelectorAll(".pool-count"), function (el) {
+    var card = el.closest(".mood-card");
+    var mood = card && card.getAttribute("data-mood");
+    if (mood && LIBRARY[mood]) el.textContent = "\u00b7 " + LIBRARY[mood].songs.length + " tracks";
+  });
+
+  /* be honest if the browser can't do audio */
+  if (!AC) showWarn();
+})();
+</script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a71bdd644882814d',t:'MTc5ODU3OTM5NQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a71bdd644882814d',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+</body>
+</html>
